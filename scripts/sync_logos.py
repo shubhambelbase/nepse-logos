@@ -227,6 +227,14 @@ def is_placeholder_logo(img: Image.Image, url: str) -> bool:
     outlook_blue = sum(1 for r, g, b, a in px if a > 128 and r <= 30 and 90 <= g <= 145 and 185 <= b <= 235)
     if outlook_blue > len(px) * 0.30 and sum(1 for r, g, b, a in px if a > 128 and r > 235 and g > 235 and b > 235) > len(px) * 0.25:
         return True
+    # Reject near-solid / blank tiles (e.g. empty white or pale-blue favicon squares)
+    visible = [(r, g, b) for r, g, b, a in px if a > 32]
+    if len(visible) < len(px) * 0.05:
+        return True
+    r0, g0, b0 = visible[0]
+    near_same = sum(1 for r, g, b in visible if abs(r - r0) <= 12 and abs(g - g0) <= 12 and abs(b - b0) <= 12)
+    if near_same > len(visible) * 0.94:
+        return True
     return False
 
 
