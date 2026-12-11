@@ -93,6 +93,8 @@ PLACEHOLDER_URL_MARKERS = (
     "plesk",
     "sedoparking",
     "default-favicon",
+    "outlook",
+    "/owa/",
 )
 
 HEADERS = {
@@ -221,6 +223,10 @@ def is_placeholder_logo(img: Image.Image, url: str) -> bool:
     # Reject Hostinger purple default parking/favicon tile
     purple = sum(1 for r, g, b, a in px if a > 128 and 60 <= r <= 130 and 20 <= g <= 90 and b >= 180)
     if purple > len(px) * 0.45:
+        return True
+    # Reject Outlook OWA blue envelope tile (large #0078D4 / #0F6CBD blue block)
+    outlook_blue = sum(1 for r, g, b, a in px if a > 128 and r <= 30 and 90 <= g <= 145 and 185 <= b <= 235)
+    if outlook_blue > len(px) * 0.30 and sum(1 for r, g, b, a in px if a > 128 and r > 235 and g > 235 and b > 235) > len(px) * 0.25:
         return True
     return False
 
