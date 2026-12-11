@@ -157,7 +157,7 @@ def resolve_domain(
     if company_name:
         try:
             time.sleep(1.5)
-            results = DDGS().text(f'"{company_name}" Nepal', max_results=5)
+            results = DDGS(timeout=8).text(f'"{company_name}" Nepal', max_results=5)
             for item in results or []:
                 href = item.get("href") or item.get("url") or ""
                 dom = normalize_domain(href)
@@ -171,7 +171,7 @@ def resolve_domain(
 
 def download_valid_image(url: str, min_dim: int = 32) -> Image.Image | None:
     try:
-        resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=10)
+        resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=5)
         if resp.status_code != 200:
             return None
         ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -196,7 +196,7 @@ def extract_homepage_icon_urls(domain: str) -> list[str]:
             resp = requests.get(
                 base_url,
                 headers={"User-Agent": HEADERS["User-Agent"]},
-                timeout=10,
+                timeout=5,
             )
             if resp.status_code != 200 or "html" not in (resp.headers.get("Content-Type") or "").lower():
                 continue
@@ -255,6 +255,12 @@ def main() -> None:
     failed = 0
 
     for comp in companies:
+        status = str(comp.get("status") or "").strip().upper()
+        inst = str(comp.get("instrumentType") or "").strip().lower()
+        if status and status != "A":
+            continue
+        if inst and inst not in ("equity", "mutual fund", ""):
+            continue
         raw_symbol = str(comp.get("symbol") or "").strip().upper()
         symbol = re.sub(r"[^A-Z0-9_-]", "", raw_symbol)
         if not symbol:
