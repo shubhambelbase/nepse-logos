@@ -81,6 +81,7 @@ SEARCH_DOMAIN_BLOCKLIST = {
     "wordpress.com",
     "blogspot.com",
     "wix.com",
+    "umh.com.np",
 }
 
 PLACEHOLDER_URL_MARKERS = (
@@ -185,9 +186,7 @@ def resolve_domain(
     overrides: dict[str, str],
 ) -> str | None:
     if symbol in overrides:
-        dom = normalize_domain(overrides[symbol])
-        if dom:
-            return dom
+        return normalize_domain(overrides[symbol])
 
     if email and "@" in email:
         dom = normalize_domain(email)
