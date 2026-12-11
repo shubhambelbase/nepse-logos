@@ -36,6 +36,17 @@ GENERIC_EMAIL_DOMAINS = {
     "outlook.com",
     "live.com",
     "icloud.com",
+    "rediffmail.com",
+    "protonmail.com",
+    "ntc.net.np",
+    "wlink.com.np",
+    "subisu.net.np",
+    "vianet.com.np",
+    "mos.com.np",
+    "mail.com.np",
+    "enet.com.np",
+    "hons.com.np",
+    "info.com.np",
 }
 
 SEARCH_DOMAIN_BLOCKLIST = {
@@ -43,6 +54,20 @@ SEARCH_DOMAIN_BLOCKLIST = {
     "merolagani.com",
     "sharesansar.com",
     "nepsealpha.com",
+    "sharehubnepal.com",
+    "nepalytix.com",
+    "nagariknews.com",
+    "bizshala.com",
+    "bizmandu.com",
+    "arthasarokar.com",
+    "clickmandu.com",
+    "nepalkhabar.com",
+    "onlinekhabar.com",
+    "setopati.com",
+    "ratopati.com",
+    "ekantipur.com",
+    "investing.com",
+    "yahoo.com",
     "facebook.com",
     "linkedin.com",
     "instagram.com",
@@ -50,7 +75,24 @@ SEARCH_DOMAIN_BLOCKLIST = {
     "wikipedia.org",
     "x.com",
     "twitter.com",
+    "hostinger.com",
+    "wordpress.org",
+    "wordpress.com",
+    "blogspot.com",
+    "wix.com",
 }
+
+PLACEHOLDER_URL_MARKERS = (
+    "w-logo",
+    "wordpress",
+    "s.w.org",
+    "hostinger",
+    "cpanel",
+    "godaddy",
+    "plesk",
+    "sedoparking",
+    "default-favicon",
+)
 
 HEADERS = {
     "User-Agent": (
@@ -169,7 +211,22 @@ def resolve_domain(
     return None
 
 
+def is_placeholder_logo(img: Image.Image, url: str) -> bool:
+    u = url.lower()
+    if any(marker in u for marker in PLACEHOLDER_URL_MARKERS):
+        return True
+    sample = img.resize((32, 32), Image.Resampling.BILINEAR)
+    px = list(sample.getdata())
+    # Reject Hostinger purple default parking/favicon tile
+    purple = sum(1 for r, g, b, a in px if a > 128 and 60 <= r <= 130 and 20 <= g <= 90 and b >= 180)
+    if purple > len(px) * 0.45:
+        return True
+    return False
+
+
 def download_valid_image(url: str, min_dim: int = 32) -> Image.Image | None:
+    if any(marker in url.lower() for marker in PLACEHOLDER_URL_MARKERS):
+        return None
     try:
         resp = requests.get(url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=5)
         if resp.status_code != 200:
@@ -183,7 +240,10 @@ def download_valid_image(url: str, min_dim: int = 32) -> Image.Image | None:
         img.load()
         if img.width < min_dim or img.height < min_dim:
             return None
-        return img.convert("RGBA")
+        rgba = img.convert("RGBA")
+        if is_placeholder_logo(rgba, resp.url):
+            return None
+        return rgba
     except (requests.RequestException, UnidentifiedImageError, OSError):
         return None
 
