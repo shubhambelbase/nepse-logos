@@ -56,6 +56,7 @@ SEARCH_DOMAIN_BLOCKLIST = {
     "nepsealpha.com",
     "sharehubnepal.com",
     "nepalytix.com",
+    "chartnepali.com",
     "nagariknews.com",
     "bizshala.com",
     "bizmandu.com",
